@@ -21,7 +21,9 @@ export default defineConfig({
     // Every translation, which the extension loads one at a time.
     setupFiles: ['src/__tests__/setup.ts'],
     // Contract tests hit live sites. They belong on a schedule, not on push.
-    exclude: ['**/node_modules/**', '**/dist/**', '**/*.contract.test.ts'],
+    // .claude/ holds worktrees, whole other checkouts whose tests are not this one's. Not '**/': a run
+    // inside one of them has .claude in its own path.
+    exclude: ['**/node_modules/**', '**/dist/**', '.claude/**', '**/*.contract.test.ts'],
     // Every worker asks the one transform server for its modules. With a worker per core on a 32-core
     // machine it answered too slowly: the tests that import a module inside the test (the content
     // script, the offscreen document) timed out waiting, in most runs. 16 workers passed every run, as
