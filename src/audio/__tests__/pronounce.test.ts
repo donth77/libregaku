@@ -423,7 +423,7 @@ describe('recordings of Spanish, Chinese and Korean words', () => {
       credit: AUDIO_CMN_CREDIT,
     });
   });
-  /** Naver Dictionary's answer for a word, cut down from what it returned on 2026-10-11. */
+  /** Naver Dictionary's answer for a word, cut down from what it returned on 2026-12-26. */
   const naver = (word: string, file = `${NAVER_SOUNDS}words/000/000904.mp3?_lsu_sa_=abc`): { json: unknown } => ({
     json: { searchResultMap: { searchResultListMap: { WORD: { items: [
       { expEntry: `<strong>${word}</strong>`, searchPhoneticSymbolList: [{ symbolValue: '', symbolFile: file }] },
@@ -493,8 +493,10 @@ describe('recordings of Spanish, Chinese and Korean words', () => {
     for (const url of [
       'https://korean.dict.naver.com/api3/koen/search?query=x',
       'https://korean.dict.naver.com/koendict/',
+      // Where the recordings were until December 2026: it answers 400 now.
+      'https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/words/000/000904.mp3',
       'https://dict-dn.pstatic.net/other/a.mp3',
-      'https://dict-dn.pstatic.net.evil.example/naver/dic/naverdic/krdic/sound/a.mp3',
+      'https://dict-dn.pstatic.net.evil.example/v1/naver/dic/naverdic/krdic/sound/a.mp3',
     ]) expect(audioUrlAllowed(url), url).toBe(false);
   });
   it("plays SpanishDict's voice for a Spanish word no recording exists of, said to be a voice and not a recording", async () => {

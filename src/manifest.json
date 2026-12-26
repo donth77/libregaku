@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "__MSG_extDescription__",
   "minimum_chrome_version": "116",
   "icons": {
@@ -35,7 +35,7 @@
     "https://upload.wikimedia.org/*",
     "https://download.wikdict.com/*",
     "https://korean.dict.naver.com/api3/koko/search*",
-    "https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/*",
+    "https://dict-dn.pstatic.net/v1/naver/dic/naverdic/krdic/sound/*",
     "https://audio1.spanishdict.com/audio*",
     "https://jotoba.de/*",
     "https://jisho.org/*",

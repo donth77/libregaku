@@ -251,7 +251,7 @@ export function audioCmnUrl(word: string): string | null {
  */
 export const NAVER_API = 'https://korean.dict.naver.com/api3/koko/search?';
 /** Where the dictionary's recordings are kept; each address in an answer is signed and soon expires. */
-export const NAVER_SOUNDS = 'https://dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/';
+export const NAVER_SOUNDS = 'https://dict-dn.pstatic.net/v1/naver/dic/naverdic/krdic/sound/';
 const NAVER_PAGE = 'https://korean.dict.naver.com/koendict/#/search?query=';
 
 /** Who a Naver recording is credited to, where it plays. */

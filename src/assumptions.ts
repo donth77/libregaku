@@ -133,7 +133,7 @@ export const ASSUMPTIONS: Assumption[] = [
   {
     id: 'audio.naver',
     site: 'external',
-    claim: 'korean.dict.naver.com/api3/koko/search?query=<word>&m=pc&range=word&page=1, asked with Referer: https://korean.dict.naver.com/, answers JSON whose searchResultMap.searchResultListMap.WORD.items[] each have an expEntry (the word, in <strong>) and searchPhoneticSymbolList[].symbolFile, a signed address under dict-dn.pstatic.net/naver/dic/naverdic/krdic/sound/ that serves an MP3; with any other Referer it answers 200 and nothing',
+    claim: 'korean.dict.naver.com/api3/koko/search?query=<word>&m=pc&range=word&page=1, asked with Referer: https://korean.dict.naver.com/, answers JSON whose searchResultMap.searchResultListMap.WORD.items[] each have an expEntry (the word, in <strong>) and searchPhoneticSymbolList[].symbolFile, a signed address under dict-dn.pstatic.net/v1/naver/dic/naverdic/krdic/sound/ that serves an MP3; with any other Referer it answers 200 and nothing',
     breaks: 'The last source of recorded Korean words, which the free ones lack for more than half of the common ones: they are heard on the lookup card, and no card carries them',
     fallback: 'The browser\'s voice',
   },
