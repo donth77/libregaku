@@ -126,7 +126,7 @@ export const ASSUMPTIONS: Assumption[] = [
   {
     id: 'audio.commons',
     site: 'external',
-    claim: 'commons.wikimedia.org/w/api.php answers action=query&formatversion=2 with query.pages[], each with title, index, imageinfo[0].url and .descriptionurl, and extmetadata.LicenseShortName and .Artist; Lingua Libre\'s recordings are File:LL-Q<n> (<ISO 639-3>)-<speaker>-<word>.wav in the category Lingua_Libre_pronunciation-<ISO 639-3>, found by intitle:/-<word>\\.wav/i; a Korean word may also be File:Ko-<word>.ogg; and every recording has an MP3 at upload.wikimedia.org/wikipedia/commons/transcoded/<a>/<ab>/<name>/<name>.mp3',
+    claim: 'commons.wikimedia.org/w/api.php answers action=query&formatversion=2 with query.pages[], each with title, index, imageinfo[0].url and .descriptionurl, and extmetadata.LicenseShortName and .Artist; Lingua Libre\'s recordings are File:LL-Q<n> (<ISO 639-3>)-<speaker>-<word>.wav in the category Lingua_Libre_pronunciation-<ISO 639-3>, found by intitle:/-<word>\\.wav/i; a Korean word may also be File:Ko-<word>.ogg; and every recording has an MP3 at upload.wikimedia.org/wikipedia/commons/transcoded/<a>/<ab>/<name>/<name>.mp3 once Commons has made it, at once or weeks after the upload, which prop=transcodestatus says (mp3.time_success)',
     breaks: 'Recorded pronunciations of Spanish, Chinese and Korean words, on the lookup card and on new cards',
     fallback: 'The file itself where only its MP3 is missing; otherwise the browser\'s voice, and a card without a recording',
   },

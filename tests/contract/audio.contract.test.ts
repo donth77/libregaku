@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { describeFailure } from '../../src/assumptions';
 import { audioUrlAllowed } from '../../src/audio/pronounce';
 import {
-  audioCmnUrl, filesIn, linguaLibreOf, linguaLibreSearch, mp3Of, namedOf, namedQuery, namedTitle, naverSearch, naverSoundIn, spanishDictVoice,
+  COMMONS_API, audioCmnUrl, filesIn, linguaLibreOf, linguaLibreSearch, mp3Of, namedOf, namedQuery, namedTitle, naverSearch, naverSoundIn, spanishDictVoice,
 } from '../../src/audio/recordings';
 import { fetchCheckingHops } from './hosts';
 
@@ -84,12 +84,18 @@ describe('audio contract', () => {
     'Api-User-Agent': 'Libregaku-canary/1 (https://github.com/donth77/libregaku)',
   };
 
-  /** A recording at an address the extension would fetch: its type and size. */
-  async function recording(url: string, id: string): Promise<{ type: string; bytes: number }> {
+  /** What an address the extension would fetch answers: its status, type and size. */
+  async function fetched(url: string, id: string): Promise<{ status: number; type: string; bytes: number }> {
     expect(audioUrlAllowed(url), `${url} is not a place the service worker fetches from.\n${describeFailure(id)}`).toBe(true);
     const res = await fetchCheckingHops(url, { headers: WHO }, describeFailure(id));
-    expect(res.ok, `${url} returned HTTP ${res.status}.\n${describeFailure(id)}`).toBe(true);
-    return { type: res.headers.get('content-type') ?? '', bytes: (await res.arrayBuffer()).byteLength };
+    return { status: res.status, type: res.headers.get('content-type') ?? '', bytes: (await res.arrayBuffer()).byteLength };
+  }
+
+  /** A recording that has to be at its address: its type and size. */
+  async function recording(url: string, id: string): Promise<{ type: string; bytes: number }> {
+    const got = await fetched(url, id);
+    expect(got.status, `${url} returned HTTP ${got.status}.\n${describeFailure(id)}`).toBe(200);
+    return got;
   }
 
   async function ask(url: string): Promise<unknown> {
@@ -99,7 +105,24 @@ describe('audio contract', () => {
     return res.json();
   }
 
-  it('audio.commons — Lingua Libre still has common words, each with a licence and an MP3', async () => {
+  /**
+   * Whether Commons says it has made the MP3 of a file. It makes them in a
+   * queue, at once on most days and weeks late on some: on 29 December 2026 a
+   * 猫 uploaded eight hours before the canary ran was first in the search and
+   * had none, nor had the fifty newest Japanese recordings.
+   */
+  async function mp3Made(title: string): Promise<boolean> {
+    const query = new URLSearchParams({ action: 'query', format: 'json', formatversion: '2', prop: 'transcodestatus', titles: title });
+    const answer = (await ask(COMMONS_API + query.toString())) as {
+      query?: { pages?: { transcodestatus?: { mp3?: { time_success?: string | null } } }[] };
+    };
+    const mp3 = answer.query?.pages?.[0]?.transcodestatus?.mp3;
+    expect(mp3?.time_success, `Commons does not say whether it has made an MP3 of ${title}.\n${describeFailure('audio.commons')}`)
+      .not.toBeUndefined();
+    return mp3!.time_success !== null;
+  }
+
+  it('audio.commons — Lingua Libre still has common words, each with a licence and an MP3, or the file itself until Commons makes one', async () => {
     for (const [word, iso] of [['casa', 'spa'], ['图书馆', 'cmn'], ['먹다', 'kor'], ['maison', 'fra'], ['Haus', 'deu'], ['猫', 'jpn']] as const) {
       const hit = linguaLibreOf(filesIn(await ask(linguaLibreSearch(word, iso))), word, iso);
       expect(hit, `No Lingua Libre recording of ${word} (${iso}) was found.\n${describeFailure('audio.commons')}`).not.toBeNull();
@@ -107,7 +130,17 @@ describe('audio contract', () => {
       expect(hit!.file.licence, `${hit!.file.title} names no Creative Commons licence`).toMatch(/^CC/);
       const mp3 = mp3Of(hit!.file.url);
       expect(mp3, `${hit!.file.url} is not where Commons files were`).not.toBeNull();
-      const got = await recording(mp3!, 'audio.commons');
+      const got = await fetched(mp3!, 'audio.commons');
+      if (got.status === 404 && !(await mp3Made(hit!.file.title))) {
+        // Not made yet, so the extension takes the file itself (fromCommons in pronounce.ts).
+        const wav = await recording(hit!.file.url, 'audio.commons');
+        expect(
+          /^audio\/(x-)?wav/.test(wav.type) && wav.bytes > 512,
+          `${hit!.file.url} is ${wav.bytes} bytes of ${wav.type}.\n${describeFailure('audio.commons')}`,
+        ).toBe(true);
+        continue;
+      }
+      expect(got.status, `${mp3} returned HTTP ${got.status}.\n${describeFailure('audio.commons')}`).toBe(200);
       expect(
         got.type.startsWith('audio/mpeg') && got.bytes > 512,
         `${mp3} is ${got.bytes} bytes of ${got.type}.\n${describeFailure('audio.commons')}`,
